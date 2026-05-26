@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>フェーズ1｜初回面談前支援アプリ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: #f4f6f8;
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    background: #fff;
+    border: 1px solid #e1e5eb;
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #1e3a5f;
+    border-bottom: 2px solid #1e3a5f;
+    padding-bottom: 6px;
+  }
+  .panel.full { grid-column: 1 / -1; }
+  .settings-toggle {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .settings-toggle:hover { background: #f3f4f6; }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none; border-color: #1e3a5f; box-shadow: 0 0 0 2px rgba(30,58,95,0.1);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .btn {
+    background: #1e3a5f;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn:hover { background: #2c4a72; }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-sub {
+    background: #fff;
+    color: #1e3a5f;
+    border: 1px solid #1e3a5f;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-sub:hover { background: #f0f4f8; }
+  .btn-green { background: #047857; }
+  .btn-green:hover { background: #065f46; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid #d1d5db; margin-bottom: 12px; }
+  .tab {
+    padding: 8px 14px;
+    cursor: pointer;
+    background: #f4f6f8;
+    border: 1px solid #d1d5db;
+    border-bottom: none;
+    font-size: 13px;
+    color: #6b7280;
+    border-radius: 4px 4px 0 0;
+    margin-right: 2px;
+  }
+  .tab.active { background: #fff; color: #1e3a5f; font-weight: 600; border-bottom: 1px solid #fff; margin-bottom: -1px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .settings-panel {
+    background: #fafbfc;
+    border: 1px solid #e1e5eb;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .settings-panel.open { display: block; }
+  .settings-panel small { color: #6b7280; font-size: 11px; display: block; margin-top: 2px; }
+  .jobs-list { max-height: 280px; overflow-y: auto; border: 1px solid #e1e5eb; border-radius: 4px; }
+  .job-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .job-item:hover { background: #f0f4f8; }
+  .job-item.selected { background: #e8f0fa; }
+  .job-item .title { font-weight: 600; color: #1e3a5f; }
+  .job-item .meta { color: #6b7280; margin-top: 2px; }
+  .status-bar {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .status-info { background: #e8f0fa; color: #1e3a5f; }
+  .status-ok { background: #d1fae5; color: #065f46; }
+  .status-error { background: #fee2e2; color: #991b1b; }
+  .output-box {
+    background: #fafbfc;
+    border: 1px solid #e1e5eb;
+    border-radius: 4px;
+    padding: 12px;
+    min-height: 200px;
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .placeholder { color: #9ca3af; font-style: italic; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .badge-todo { background: #fef3c7; color: #92400e; }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 6px;
+    padding: 20px;
+    max-width: 700px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin-top: 0; color: #1e3a5f; }
+  .modal textarea {
+    width: 100%;
+    height: 300px;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+  }
+  .loading {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #e1e5eb;
+    border-top-color: #1e3a5f;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .helper-text { font-size: 11px; color: #6b7280; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>フェーズ1｜初回面談前支援アプリ</h1>
+    <div class="sub">求人マッチング・ヒアリング項目・キャリア方向性をAIで自動生成</div>
+  </div>
+  <button class="settings-toggle" onclick="toggleSettings()">⚙ 設定</button>
+</header>
+
+<div class="container">
+
+  <!-- 設定パネル（全幅） -->
+  <div class="panel full settings-panel" id="settingsPanel">
+    <h2>初期設定</h2>
+    <div class="row3">
+      <div class="field">
+        <label>Google Sheets スプレッドシートID</label>
+        <input type="text" id="sheetId" placeholder="例: 1AbCdEfGhIj...">
+        <small>スプレッドシートURLの /d/ と /edit の間の文字列</small>
+      </div>
+      <div class="field">
+        <label>Google Sheets API キー</label>
+        <input type="password" id="sheetApiKey" placeholder="AIzaSy...">
+        <small>Google Cloud Console で取得（README参照）</small>
+      </div>
+      <div class="field">
+        <label>シート範囲</label>
+        <input type="text" id="sheetRange" value="求人一覧!A1:Z1000" placeholder="求人一覧!A1:Z1000">
+        <small>シート名と範囲。1行目はヘッダー</small>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Anthropic API キー（任意）</label>
+        <input type="password" id="anthropicKey" placeholder="sk-ant-... （未入力ならプロンプトコピー方式）">
+        <small>入力するとボタン1クリックで自動実行できます</small>
+      </div>
+      <div class="field">
+        <label>使用モデル</label>
+        <select id="modelSelect">
+          <option value="claude-sonnet-4-5">Claude Sonnet 4.5（推奨）</option>
+          <option value="claude-opus-4-5">Claude Opus 4.5（高品質）</option>
+          <option value="claude-haiku-4-5">Claude Haiku 4.5（高速・安価）</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-green" onclick="loadJobs()">求人リスト読み込み</button>
+      <button class="btn-sub" onclick="saveSettings()">設定を保存</button>
+      <button class="btn-sub" onclick="clearSettings()">設定をクリア</button>
+    </div>
+  </div>
+
+  <!-- 左側：求職者情報 -->
+  <div class="panel">
+    <h2>求職者情報</h2>
+    <div class="row3">
+      <div class="field"><label>氏名（イニシャル可）</label><input type="text" id="c_name" placeholder="例: A.T"></div>
+      <div class="field"><label>年齢</label><input type="number" id="c_age" placeholder="例: 32"></div>
+      <div class="field"><label>性別</label>
+        <select id="c_gender"><option value="">-</option><option>男性</option><option>女性</option><option>その他</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>現職（会社・職種）</label><input type="text" id="c_current" placeholder="例: 事業会社 営業マネージャー"></div>
+      <div class="field"><label>経験年数</label><input type="text" id="c_years" placeholder="例: 法人営業10年"></div>
+    </div>
+    <div class="field"><label>これまでの主な職歴</label><textarea id="c_history" placeholder="新卒〜現職までを時系列で簡潔に"></textarea></div>
+    <div class="row">
+      <div class="field"><label>希望職種</label><input type="text" id="c_wantJob" placeholder="例: 営業企画／カスタマーサクセス"></div>
+      <div class="field"><label>希望エリア</label><input type="text" id="c_area" placeholder="例: 東京都内／リモート可"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>希望年収</label><input type="text" id="c_salary" placeholder="例: 600万〜750万"></div>
+      <div class="field"><label>転職時期</label><input type="text" id="c_timing" placeholder="例: 3ヶ月以内"></div>
+    </div>
+    <div class="field"><label>スキル・資格</label><textarea id="c_skills" placeholder="例: 普通自動車免許 / 簿記2級 / Salesforce運用経験"></textarea></div>
+    <div class="field"><label>強み・推しポイント</label><textarea id="c_strength" placeholder="例: 新規開拓実績、マネジメント経験、海外駐在"></textarea></div>
+    <div class="field"><label>NG条件・希望外</label><textarea id="c_ng" placeholder="例: 夜勤NG、転勤不可、ノルマ強い業界NG"></textarea></div>
+    <div class="field"><label>備考・補足</label><textarea id="c_memo" placeholder="自由記述"></textarea></div>
+  </div>
+
+  <!-- 右側：求人リスト＋実行 -->
+  <div class="panel">
+    <h2>求人マスタ（Google Sheets連携）</h2>
+    <div id="jobsStatus" class="status-bar status-info">「設定」から求人リストを読み込んでください。</div>
+    <div class="jobs-list" id="jobsList">
+      <div style="padding:20px; text-align:center; color:#9ca3af; font-size:12px;">求人未読込</div>
+    </div>
+    <div class="helper-text" id="jobsCount"></div>
+
+    <h2 style="margin-top:18px;">実行</h2>
+    <div class="actions">
+      <button class="btn" id="runBtn" onclick="runMatching()">▶ 3出力を生成</button>
+      <button class="btn-sub" onclick="showPromptOnly()">プロンプトのみ表示</button>
+      <button class="btn-sub" onclick="clearForm()">フォームクリア</button>
+    </div>
+    <div class="helper-text">APIキー未設定時はプロンプトをコピーしてClaude.ai/ChatGPTに貼り付けてください。</div>
+  </div>
+
+  <!-- 出力エリア（全幅） -->
+  <div class="panel full">
+    <h2>出力結果</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(1)">① 求人マッチング（2〜3件）</div>
+      <div class="tab" onclick="switchTab(2)">② ヒアリング項目（5〜7項目）</div>
+      <div class="tab" onclick="switchTab(3)">③ キャリア方向性（2〜3パターン）</div>
+    </div>
+    <div class="tab-content active" id="tab1"><div class="output-box" id="out1"><span class="placeholder">ここに求人マッチング結果が表示されます</span></div></div>
+    <div class="tab-content" id="tab2"><div class="output-box" id="out2"><span class="placeholder">ここにヒアリング項目が表示されます</span></div></div>
+    <div class="tab-content" id="tab3"><div class="output-box" id="out3"><span class="placeholder">ここにキャリア方向性が表示されます</span></div></div>
+    <div class="actions">
+      <button class="btn-sub" onclick="copyTab()">📋 現在のタブをコピー</button>
+      <button class="btn-sub" onclick="copyAll()">📋 全出力をコピー</button>
+      <button class="btn-sub" onclick="downloadOutput()">💾 テキスト保存</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- プロンプトモーダル -->
+<div class="modal-overlay" id="promptModal">
+  <div class="modal">
+    <h3>AI プロンプト</h3>
+    <p style="font-size:12px; color:#6b7280;">下のプロンプトをコピーして、Claude.ai または ChatGPT に貼り付けて実行してください。返ってきた結果を出力エリアに貼り付ければOKです。</p>
+    <textarea id="promptText" readonly></textarea>
+    <div class="actions">
+      <button class="btn" onclick="copyPrompt()">📋 プロンプトをコピー</button>
+      <button class="btn-sub" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let jobsData = [];
+let selectedJobIds = new Set();
+
+// ===== 設定の保存・読み込み =====
+function toggleSettings() {
+  document.getElementById('settingsPanel').classList.toggle('open');
+}
+function saveSettings() {
+  const settings = {
+    sheetId: document.getElementById('sheetId').value,
+    sheetApiKey: document.getElementById('sheetApiKey').value,
+    sheetRange: document.getElementById('sheetRange').value,
+    anthropicKey: document.getElementById('anthropicKey').value,
+    model: document.getElementById('modelSelect').value
+  };
+  localStorage.setItem('phase1_settings', JSON.stringify(settings));
+  alert('設定を保存しました');
+}
+function clearSettings() {
+  if (!confirm('保存された設定をすべてクリアしますか？')) return;
+  localStorage.removeItem('phase1_settings');
+  ['sheetId','sheetApiKey','sheetRange','anthropicKey'].forEach(id => document.getElementById(id).value = '');
+  alert('クリアしました');
+}
+function loadSettings() {
+  const s = localStorage.getItem('phase1_settings');
+  if (!s) return;
+  try {
+    const settings = JSON.parse(s);
+    if (settings.sheetId) document.getElementById('sheetId').value = settings.sheetId;
+    if (settings.sheetApiKey) document.getElementById('sheetApiKey').value = settings.sheetApiKey;
+    if (settings.sheetRange) document.getElementById('sheetRange').value = settings.sheetRange;
+    if (settings.anthropicKey) document.getElementById('anthropicKey').value = settings.anthropicKey;
+    if (settings.model) document.getElementById('modelSelect').value = settings.model;
+  } catch(e) {}
+}
+loadSettings();
+
+// ===== Google Sheets 求人読み込み =====
+async function loadJobs() {
+  const sheetId = document.getElementById('sheetId').value.trim();
+  const apiKey = document.getElementById('sheetApiKey').value.trim();
+  const range = document.getElementById('sheetRange').value.trim() || '求人一覧!A1:Z1000';
+  const statusEl = document.getElementById('jobsStatus');
+  const listEl = document.getElementById('jobsList');
+
+  if (!sheetId || !apiKey) {
+    statusEl.className = 'status-bar status-error';
+    statusEl.textContent = '⚠ スプレッドシートIDとAPIキーを設定してください';
+    return;
+  }
+
+  statusEl.className = 'status-bar status-info';
+  statusEl.innerHTML = '<span class="loading"></span>求人を読み込み中...';
+  listEl.innerHTML = '';
+
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}?key=${apiKey}`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.error?.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    const rows = data.values || [];
+    if (rows.length < 2) {
+      statusEl.className = 'status-bar status-error';
+      statusEl.textContent = '⚠ データ行が見つかりません（ヘッダー＋データ行が必要）';
+      return;
+    }
+    const headers = rows[0];
+    jobsData = rows.slice(1).map((row, idx) => {
+      const obj = { _id: idx };
+      headers.forEach((h, i) => { obj[h] = row[i] || ''; });
+      return obj;
+    });
+    renderJobs();
+    statusEl.className = 'status-bar status-ok';
+    statusEl.textContent = `✓ ${jobsData.length}件の求人を読み込みました`;
+    document.getElementById('jobsCount').textContent = `※ AIに渡す求人は最大50件まで自動選別されます`;
+  } catch(e) {
+    statusEl.className = 'status-bar status-error';
+    statusEl.textContent = '✗ 読み込み失敗: ' + e.message;
+  }
+}
+
+function renderJobs() {
+  const listEl = document.getElementById('jobsList');
+  if (jobsData.length === 0) {
+    listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#9ca3af;">求人未読込</div>';
+    return;
+  }
+  listEl.innerHTML = jobsData.slice(0, 100).map(job => {
+    const title = job['求人名'] || job['職種'] || job['ポジション'] || Object.values(job)[1] || '(無題)';
+    const company = job['会社名'] || job['企業名'] || job['法人名'] || '';
+    const area = job['勤務地'] || job['エリア'] || '';
+    const salary = job['年収'] || job['給与'] || '';
+    return `<div class="job-item" data-id="${job._id}" onclick="toggleJob(${job._id})">
+      <div class="title">${escapeHtml(title)}</div>
+      <div class="meta">${escapeHtml(company)} ｜ ${escapeHtml(area)} ｜ ${escapeHtml(salary)}</div>
+    </div>`;
+  }).join('');
+}
+function toggleJob(id) {
+  if (selectedJobIds.has(id)) selectedJobIds.delete(id); else selectedJobIds.add(id);
+  document.querySelectorAll('.job-item').forEach(el => {
+    const eid = parseInt(el.dataset.id);
+    el.classList.toggle('selected', selectedJobIds.has(eid));
+  });
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===== 求職者情報の取得 =====
+function getCandidateData() {
+  return {
+    氏名: document.getElementById('c_name').value,
+    年齢: document.getElementById('c_age').value,
+    性別: document.getElementById('c_gender').value,
+    現職: document.getElementById('c_current').value,
+    経験年数: document.getElementById('c_years').value,
+    職歴: document.getElementById('c_history').value,
+    希望職種: document.getElementById('c_wantJob').value,
+    希望エリア: document.getElementById('c_area').value,
+    希望年収: document.getElementById('c_salary').value,
+    転職時期: document.getElementById('c_timing').value,
+    スキル資格: document.getElementById('c_skills').value,
+    強み: document.getElementById('c_strength').value,
+    NG条件: document.getElementById('c_ng').value,
+    備考: document.getElementById('c_memo').value
+  };
+}
+
+// ===== プロンプト生成 =====
+function buildPrompt() {
+  const c = getCandidateData();
+  const candidateText = Object.entries(c).filter(([k,v])=>v).map(([k,v])=>`- ${k}: ${v}`).join('\n');
+
+  let jobsForAI = jobsData;
+  if (selectedJobIds.size > 0) {
+    jobsForAI = jobsData.filter(j => selectedJobIds.has(j._id));
+  } else {
+    jobsForAI = jobsData.slice(0, 50);
+  }
+  const jobsText = jobsForAI.length > 0
+    ? jobsForAI.map((j, i) => {
+        const fields = Object.entries(j).filter(([k,v]) => k !== '_id' && v).map(([k,v])=>`${k}: ${v}`).join(' / ');
+        return `[求人${i+1}] ${fields}`;
+      }).join('\n')
+    : '（求人データなし - 一般的なマッチングと方向性のみで回答）';
+
+  return `あなたは人材紹介会社のエージェントを補助するAIアシスタントです。
+以下の求職者情報と求人リストをもとに、3つの出力を作成してください。
+
+# 求職者情報
+${candidateText}
+
+# 求人リスト
+${jobsText}
+
+# 出力（必ず以下の3セクションすべてを出力）
+
+## ① 求人マッチング（2〜3件）
+提示された求人リストから、求職者プロフィールに最適な求人を2〜3件ピックアップ。
+- 求人名・会社名を明記
+- 各求人に「マッチする理由」を1〜2行で説明
+- 不安要素があれば「要確認」フラグを付ける
+
+## ② 初回面談ヒアリング項目（優先度順5〜7項目）
+この求職者に特に確認すべき質問を、優先度順にリストアップ。
+- 各項目の意図（なぜ聞くか）も1行で添える
+
+## ③ 職種の方向性示唆（2〜3パターン）
+求職者の経歴と希望から考えられるキャリアの方向性を、2〜3パターン提示。
+- 各パターンの根拠（経験のどこが活きるか）も明記
+- 求職者本人が気づいていない可能性も含めて提案
+
+# ルール
+- 日本語で、実務ですぐ使えるレベルの品質で出力
+- 不足情報は補完しつつ「要確認」フラグを付ける
+- 求職者プライバシーに配慮した表現
+- 出力は必ずマークダウン形式で、上記3セクションのヘッダー（## ① / ## ② / ## ③）を厳守すること`;
+}
+
+function showPromptOnly() {
+  const prompt = buildPrompt();
+  document.getElementById('promptText').value = prompt;
+  document.getElementById('promptModal').classList.add('open');
+}
+function closeModal() { document.getElementById('promptModal').classList.remove('open'); }
+function copyPrompt() {
+  navigator.clipboard.writeText(document.getElementById('promptText').value);
+  alert('プロンプトをコピーしました');
+}
+
+// ===== AI実行 =====
+async function runMatching() {
+  const apiKey = document.getElementById('anthropicKey').value.trim();
+  if (!apiKey) {
+    showPromptOnly();
+    return;
+  }
+
+  const c = getCandidateData();
+  if (!c.年齢 && !c.現職 && !c.職歴) {
+    alert('求職者情報（年齢・現職・職歴のいずれか）を入力してください');
+    return;
+  }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span>生成中...';
+
+  ['out1','out2','out3'].forEach(id => {
+    document.getElementById(id).innerHTML = '<span class="placeholder">生成中...</span>';
+  });
+
+  const prompt = buildPrompt();
+  const model = document.getElementById('modelSelect').value;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 4096,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.content[0].text;
+    parseAndDisplay(text);
+  } catch(e) {
+    alert('AI実行エラー: ' + e.message + '\n\nプロンプトコピー方式に切り替えます。');
+    showPromptOnly();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '▶ 3出力を生成';
+  }
+}
+
+function parseAndDisplay(text) {
+  // ## ① / ## ② / ## ③ で分割
+  const sec1Match = text.match(/##\s*①[^\n]*\n([\s\S]*?)(?=##\s*②|$)/);
+  const sec2Match = text.match(/##\s*②[^\n]*\n([\s\S]*?)(?=##\s*③|$)/);
+  const sec3Match = text.match(/##\s*③[^\n]*\n([\s\S]*?)$/);
+  document.getElementById('out1').textContent = sec1Match ? sec1Match[1].trim() : text;
+  document.getElementById('out2').textContent = sec2Match ? sec2Match[1].trim() : '';
+  document.getElementById('out3').textContent = sec3Match ? sec3Match[1].trim() : '';
+}
+
+// ===== タブ切替＆コピー =====
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('active', i === n-1));
+  document.querySelectorAll('.tab-content').forEach((el, i) => el.classList.toggle('active', i === n-1));
+}
+function copyTab() {
+  const active = document.querySelector('.tab-content.active .output-box');
+  navigator.clipboard.writeText(active.textContent);
+  alert('コピーしました');
+}
+function copyAll() {
+  const all = ['① 求人マッチング', '② ヒアリング項目', '③ キャリア方向性']
+    .map((t, i) => `# ${t}\n${document.getElementById('out'+(i+1)).textContent}`)
+    .join('\n\n---\n\n');
+  navigator.clipboard.writeText(all);
+  alert('全出力をコピーしました');
+}
+function downloadOutput() {
+  const c = getCandidateData();
+  const fname = `面談前資料_${c.氏名 || '求職者'}_${new Date().toISOString().slice(0,10)}.txt`;
+  const content = ['① 求人マッチング', '② ヒアリング項目', '③ キャリア方向性']
+    .map((t, i) => `■ ${t}\n${document.getElementById('out'+(i+1)).textContent}`)
+    .join('\n\n');
+  const blob = new Blob([`求職者: ${c.氏名 || '(無記入)'}\n生成日: ${new Date().toLocaleString('ja-JP')}\n\n${content}`], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+}
+function clearForm() {
+  if (!confirm('入力フォームをすべてクリアしますか？')) return;
+  ['c_name','c_age','c_gender','c_current','c_years','c_history','c_wantJob','c_area','c_salary','c_timing','c_skills','c_strength','c_ng','c_memo']
+    .forEach(id => document.getElementById(id).value = '');
+}
+</script>
+</body>
+</html>

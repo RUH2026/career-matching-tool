@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>フェーズ2｜職務経歴書生成アプリ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: #f4f6f8;
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel {
+    background: #fff;
+    border: 1px solid #e1e5eb;
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #1e3a5f;
+    border-bottom: 2px solid #1e3a5f;
+    padding-bottom: 6px;
+  }
+  .panel.full { grid-column: 1 / -1; }
+  .settings-toggle {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none; border-color: #1e3a5f; box-shadow: 0 0 0 2px rgba(30,58,95,0.1);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .btn {
+    background: #1e3a5f;
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn:hover { background: #2c4a72; }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-sub {
+    background: #fff;
+    color: #1e3a5f;
+    border: 1px solid #1e3a5f;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .btn-sub:hover { background: #f0f4f8; }
+  .btn-green { background: #047857; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .btn-red { background: #b91c1c; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .settings-panel {
+    background: #fafbfc;
+    border: 1px solid #e1e5eb;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .settings-panel.open { display: block; }
+  .settings-panel small { color: #6b7280; font-size: 11px; display: block; margin-top: 2px; }
+  .career-block {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #fafbfc;
+  }
+  .career-block .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .career-block .header-row span { font-weight: 600; color: #1e3a5f; font-size: 13px; }
+  .output-box {
+    background: #fafbfc;
+    border: 1px solid #e1e5eb;
+    border-radius: 4px;
+    padding: 16px 20px;
+    min-height: 400px;
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.8;
+    font-family: "Yu Mincho", "Meiryo", serif;
+  }
+  .output-box h1, .output-box h2, .output-box h3 { color: #1e3a5f; }
+  .placeholder { color: #9ca3af; font-style: italic; font-family: sans-serif; }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 6px;
+    padding: 20px;
+    max-width: 700px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin-top: 0; color: #1e3a5f; }
+  .modal textarea {
+    width: 100%;
+    height: 300px;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-family: "Consolas", monospace;
+    font-size: 12px;
+  }
+  .loading {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #e1e5eb;
+    border-top-color: #1e3a5f;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .helper-text { font-size: 11px; color: #6b7280; margin-top: 4px; }
+  .mask-notice {
+    background: #fef3c7;
+    border-left: 3px solid #d97706;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    border-radius: 3px;
+  }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+  .checkbox-row input[type="checkbox"] { margin: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>フェーズ2｜職務経歴書生成アプリ</h1>
+    <div class="sub">面談ヒアリングメモから職務経歴書を自動生成（●●●●マスキング・要確認フラグ対応）</div>
+  </div>
+  <button class="settings-toggle" onclick="toggleSettings()">⚙ 設定</button>
+</header>
+
+<div class="container">
+
+  <!-- 設定パネル -->
+  <div class="panel full settings-panel" id="settingsPanel">
+    <h2>初期設定</h2>
+    <div class="row">
+      <div class="field">
+        <label>Anthropic API キー（任意）</label>
+        <input type="password" id="anthropicKey" placeholder="sk-ant-... （未入力ならプロンプトコピー方式）">
+        <small>入力するとボタン1クリックで自動生成できます</small>
+      </div>
+      <div class="field">
+        <label>使用モデル</label>
+        <select id="modelSelect">
+          <option value="claude-sonnet-4-5">Claude Sonnet 4.5（推奨）</option>
+          <option value="claude-opus-4-5">Claude Opus 4.5（高品質）</option>
+          <option value="claude-haiku-4-5">Claude Haiku 4.5（高速・安価）</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-sub" onclick="saveSettings()">設定を保存</button>
+      <button class="btn-sub" onclick="clearSettings()">設定をクリア</button>
+    </div>
+  </div>
+
+  <!-- 左：入力エリア -->
+  <div class="panel">
+    <h2>求職者基本情報</h2>
+    <div class="row3">
+      <div class="field"><label>氏名（出力時●●●●にマスク）</label><input type="text" id="c_name" placeholder="例: 山田 太郎"></div>
+      <div class="field"><label>年齢</label><input type="number" id="c_age" placeholder="例: 32"></div>
+      <div class="field"><label>性別</label>
+        <select id="c_gender"><option value="">-</option><option>男性</option><option>女性</option><option>その他</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>最終学歴</label><input type="text" id="c_edu" placeholder="例: ○○大学 経済学部卒"></div>
+      <div class="field"><label>希望職種・方向性</label><input type="text" id="c_wantJob" placeholder="例: 法人営業／カスタマーサクセス"></div>
+    </div>
+
+    <h2 style="margin-top:18px;">職歴詳細</h2>
+    <div class="helper-text">職歴は古い順に追加してください。詳細が空欄の場合、「※業界一般の記載例」として補完されます。</div>
+    <div id="careerBlocks"></div>
+    <button class="btn-green" onclick="addCareerBlock()" style="margin-top:6px;">＋ 職歴を追加</button>
+
+    <h2 style="margin-top:18px;">スキル・自己PR要素</h2>
+    <div class="field">
+      <label>保有スキル・資格・ツール</label>
+      <textarea id="c_skills" placeholder="例: 簿記2級 / TOEIC 800 / Salesforce / Excel上級"></textarea>
+    </div>
+    <div class="field">
+      <label>強み・推しポイント・実績</label>
+      <textarea id="c_strength" placeholder="例: 新規開拓で年間Top3、チームマネジメント5名"></textarea>
+    </div>
+    <div class="field">
+      <label>志望動機・キャリア観</label>
+      <textarea id="c_motivation" placeholder="例: 顧客成功を軸に長期的な伴走を行いたい"></textarea>
+    </div>
+    <div class="field">
+      <label>その他補足（面談メモなど）</label>
+      <textarea id="c_memo" placeholder="自由記述。面談で出た一次情報をそのまま貼り付け可"></textarea>
+    </div>
+  </div>
+
+  <!-- 右：実行と出力 -->
+  <div class="panel">
+    <h2>生成設定・実行</h2>
+    <div class="checkbox-row"><input type="checkbox" id="opt_mask" checked><label for="opt_mask">個人情報（氏名・住所・連絡先・会社名）を●●●●でマスクする</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="opt_supplement" checked><label for="opt_supplement">未確認項目を「※業界一般の記載例」として補完する</label></div>
+    <div class="checkbox-row"><input type="checkbox" id="opt_flag" checked><label for="opt_flag">補完・推測した箇所に「【要確認】」フラグを付ける</label></div>
+
+    <div class="actions">
+      <button class="btn" id="runBtn" onclick="generateResume()">▶ 職務経歴書を生成</button>
+      <button class="btn-sub" onclick="showPromptOnly()">プロンプトのみ表示</button>
+      <button class="btn-sub" onclick="clearForm()">フォームクリア</button>
+    </div>
+    <div class="helper-text">APIキー未設定時はプロンプトをコピーしてClaude.ai/ChatGPTに貼り付けてください。</div>
+
+    <h2 style="margin-top:18px;">プレビュー</h2>
+    <div class="mask-notice" id="maskNotice" style="display:none;">⚠ プレビューは「個人情報マスク済み」の状態です。出力前に必ず内容を確認してください。</div>
+    <div class="output-box" id="outputBox"><span class="placeholder">ここに職務経歴書プレビューが表示されます</span></div>
+    <div class="actions">
+      <button class="btn-sub" onclick="copyOutput()">📋 全文コピー（マークダウン）</button>
+      <button class="btn-sub" onclick="copyPlain()">📋 プレーンテキストでコピー</button>
+      <button class="btn-sub" onclick="downloadMd()">💾 .md保存</button>
+      <button class="btn-sub" onclick="downloadDoc()">💾 .doc保存（Word互換）</button>
+      <button class="btn-sub" onclick="window.print()">🖨 印刷</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- プロンプトモーダル -->
+<div class="modal-overlay" id="promptModal">
+  <div class="modal">
+    <h3>AI プロンプト</h3>
+    <p style="font-size:12px; color:#6b7280;">下のプロンプトをコピーして、Claude.ai または ChatGPT に貼り付けて実行してください。返ってきた結果を出力エリアに貼り付ければOKです。</p>
+    <textarea id="promptText" readonly></textarea>
+    <div class="actions">
+      <button class="btn" onclick="copyPrompt()">📋 プロンプトをコピー</button>
+      <button class="btn-sub" onclick="closeModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let careerCount = 0;
+let rawOutput = '';
+
+// ===== 設定 =====
+function toggleSettings() { document.getElementById('settingsPanel').classList.toggle('open'); }
+function saveSettings() {
+  localStorage.setItem('phase2_settings', JSON.stringify({
+    anthropicKey: document.getElementById('anthropicKey').value,
+    model: document.getElementById('modelSelect').value
+  }));
+  alert('設定を保存しました');
+}
+function clearSettings() {
+  if (!confirm('保存設定をクリアしますか？')) return;
+  localStorage.removeItem('phase2_settings');
+  document.getElementById('anthropicKey').value = '';
+  alert('クリアしました');
+}
+function loadSettings() {
+  const s = localStorage.getItem('phase2_settings');
+  if (!s) return;
+  try {
+    const settings = JSON.parse(s);
+    if (settings.anthropicKey) document.getElementById('anthropicKey').value = settings.anthropicKey;
+    if (settings.model) document.getElementById('modelSelect').value = settings.model;
+  } catch(e) {}
+}
+loadSettings();
+
+// ===== 職歴ブロック =====
+function addCareerBlock() {
+  careerCount++;
+  const id = careerCount;
+  const html = `
+    <div class="career-block" id="career_${id}">
+      <div class="header-row">
+        <span>職歴 ${id}</span>
+        <button class="btn-red" onclick="removeCareerBlock(${id})">削除</button>
+      </div>
+      <div class="row">
+        <div class="field"><label>会社名（出力時●●●●にマスク可）</label><input type="text" id="career_${id}_company" placeholder="例: 株式会社○○"></div>
+        <div class="field"><label>業界・事業内容</label><input type="text" id="career_${id}_industry" placeholder="例: IT/SaaS 中堅向け会計"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>在籍期間</label><input type="text" id="career_${id}_period" placeholder="例: 2018/04 - 2024/03"></div>
+        <div class="field"><label>役職</label><input type="text" id="career_${id}_title" placeholder="例: 営業マネージャー"></div>
+        <div class="field"><label>従業員数（任意）</label><input type="text" id="career_${id}_size" placeholder="例: 約500名"></div>
+      </div>
+      <div class="field"><label>業務内容・実績</label><textarea id="career_${id}_detail" placeholder="例: 中堅企業向けSaaSの新規開拓。年間20社獲得、平均ARR800万。Tier1顧客のアカウントマネジメント。"></textarea></div>
+    </div>`;
+  document.getElementById('careerBlocks').insertAdjacentHTML('beforeend', html);
+}
+function removeCareerBlock(id) {
+  if (confirm('この職歴ブロックを削除しますか？')) document.getElementById('career_'+id).remove();
+}
+// 初期1ブロック
+addCareerBlock();
+
+// ===== データ取得 =====
+function getCandidateData() {
+  const base = {
+    氏名: document.getElementById('c_name').value,
+    年齢: document.getElementById('c_age').value,
+    性別: document.getElementById('c_gender').value,
+    最終学歴: document.getElementById('c_edu').value,
+    希望職種: document.getElementById('c_wantJob').value,
+    スキル_資格: document.getElementById('c_skills').value,
+    強み_実績: document.getElementById('c_strength').value,
+    志望動機: document.getElementById('c_motivation').value,
+    補足: document.getElementById('c_memo').value
+  };
+  const careers = [];
+  document.querySelectorAll('.career-block').forEach(block => {
+    const id = block.id.replace('career_','');
+    careers.push({
+      会社名: document.getElementById(`career_${id}_company`).value,
+      業界: document.getElementById(`career_${id}_industry`).value,
+      在籍期間: document.getElementById(`career_${id}_period`).value,
+      役職: document.getElementById(`career_${id}_title`).value,
+      従業員数: document.getElementById(`career_${id}_size`).value,
+      業務内容: document.getElementById(`career_${id}_detail`).value
+    });
+  });
+  return { base, careers };
+}
+
+// ===== プロンプト生成 =====
+function buildPrompt() {
+  const { base, careers } = getCandidateData();
+  const opts = {
+    mask: document.getElementById('opt_mask').checked,
+    supplement: document.getElementById('opt_supplement').checked,
+    flag: document.getElementById('opt_flag').checked
+  };
+
+  const baseText = Object.entries(base).filter(([k,v]) => v).map(([k,v])=>`- ${k}: ${v}`).join('\n');
+  const careerText = careers.map((c, i) => {
+    const fields = Object.entries(c).filter(([k,v]) => v).map(([k,v])=>`  - ${k}: ${v}`).join('\n');
+    return `[職歴${i+1}]\n${fields || '  - （詳細未入力）'}`;
+  }).join('\n\n');
+
+  const rules = [];
+  if (opts.mask) rules.push('- 氏名・住所・電話・メール・会社名は「●●●●」で表記すること');
+  if (opts.supplement) rules.push('- 未確認・空欄項目は「※〇〇職種でよくある記載例：〜〜〜」として補完すること');
+  if (opts.flag) rules.push('- 補完・推測した箇所には行末に「【要確認】」フラグを付けること');
+  rules.push('- フォーマット厳守: 「## 職務要約」「## 職務経歴」「## 活かせるスキル」「## 自己PR」の4セクション');
+  rules.push('- 出力はマークダウン形式');
+  rules.push('- 実務ですぐ使えるレベルの品質（具体的な数値・実績を含める）');
+  rules.push('- 求職者プライバシーに配慮した表現');
+
+  return `あなたは人材紹介会社のエージェントを補助するAIアシスタントです。
+以下の面談ヒアリング情報をもとに、職務経歴書を生成してください。
+
+# 求職者基本情報
+${baseText || '（未入力）'}
+
+# 職歴
+${careerText}
+
+# 生成ルール
+${rules.join('\n')}
+
+# 出力フォーマット
+以下の構成で必ず出力してください：
+
+## 職務要約
+（200〜300文字で、これまでのキャリアと強みを要約）
+
+## 職務経歴
+### ●●●●（会社1）
+**業界:** xxx
+**期間:** xxx
+**役職:** xxx
+**業務内容:**
+- ...
+- ...
+**主な実績:**
+- ...
+
+（複数会社の場合は同形式で繰り返し）
+
+## 活かせるスキル
+- スキル1: 説明
+- スキル2: 説明
+- スキル3: 説明
+（5〜8項目程度）
+
+## 自己PR
+（400〜600文字で、強み・実績・志望動機を統合した自己PR）
+
+---
+※補完箇所には【要確認】フラグが付与されています。必ずエージェントが確認のうえご利用ください。`;
+}
+
+function showPromptOnly() {
+  document.getElementById('promptText').value = buildPrompt();
+  document.getElementById('promptModal').classList.add('open');
+}
+function closeModal() { document.getElementById('promptModal').classList.remove('open'); }
+function copyPrompt() {
+  navigator.clipboard.writeText(document.getElementById('promptText').value);
+  alert('プロンプトをコピーしました');
+}
+
+// ===== AI実行 =====
+async function generateResume() {
+  const apiKey = document.getElementById('anthropicKey').value.trim();
+  if (!apiKey) { showPromptOnly(); return; }
+
+  const { base, careers } = getCandidateData();
+  if (careers.length === 0 || !careers.some(c => c.会社名 || c.業界 || c.業務内容)) {
+    alert('職歴を1つ以上入力してください');
+    return;
+  }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span>生成中...';
+  document.getElementById('outputBox').innerHTML = '<span class="placeholder">職務経歴書を生成中...</span>';
+
+  const prompt = buildPrompt();
+  const model = document.getElementById('modelSelect').value;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 4096,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    const text = data.content[0].text;
+    displayOutput(text);
+  } catch(e) {
+    alert('AI実行エラー: ' + e.message + '\n\nプロンプトコピー方式に切り替えます。');
+    showPromptOnly();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '▶ 職務経歴書を生成';
+  }
+}
+
+function displayOutput(text) {
+  rawOutput = text;
+  document.getElementById('maskNotice').style.display = document.getElementById('opt_mask').checked ? 'block' : 'none';
+  // 簡易マークダウン表示
+  const html = mdToHtml(text);
+  document.getElementById('outputBox').innerHTML = html;
+}
+
+function mdToHtml(md) {
+  return md
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h3 style="margin:14px 0 6px; color:#1e3a5f;">$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 style="margin:18px 0 8px; color:#1e3a5f; border-bottom:1px solid #d1d5db; padding-bottom:4px;">$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1 style="margin:20px 0 10px; color:#1e3a5f;">$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>[\s\S]+?<\/li>)/g, '<ul style="margin:6px 0; padding-left:20px;">$1</ul>')
+    .replace(/【要確認】/g, '<span style="background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:3px; font-size:11px; font-family:sans-serif;">【要確認】</span>')
+    .replace(/●●●●/g, '<span style="background:#e8f0fa; color:#1e3a5f; padding:1px 4px; border-radius:2px;">●●●●</span>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+// ===== 出力 =====
+function copyOutput() {
+  if (!rawOutput) { alert('出力がありません'); return; }
+  navigator.clipboard.writeText(rawOutput);
+  alert('マークダウンをコピーしました');
+}
+function copyPlain() {
+  if (!rawOutput) { alert('出力がありません'); return; }
+  const plain = rawOutput
+    .replace(/^#+\s*/gm, '')
+    .replace(/\*\*(.+?)\*\*/g, '$1');
+  navigator.clipboard.writeText(plain);
+  alert('プレーンテキストでコピーしました');
+}
+function downloadMd() {
+  if (!rawOutput) { alert('出力がありません'); return; }
+  const fname = `職務経歴書_${new Date().toISOString().slice(0,10)}.md`;
+  const blob = new Blob([rawOutput], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+}
+function downloadDoc() {
+  if (!rawOutput) { alert('出力がありません'); return; }
+  const fname = `職務経歴書_${new Date().toISOString().slice(0,10)}.doc`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"><title>職務経歴書</title>
+<style>body{font-family:"Yu Mincho","MS Mincho",serif; font-size:11pt; line-height:1.7;} h1{font-size:16pt;} h2{font-size:13pt; border-bottom:1px solid #333; padding-bottom:3px;} h3{font-size:11pt;}</style>
+</head><body>${mdToHtml(rawOutput)}</body></html>`;
+  const blob = new Blob(['﻿', html], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+}
+function clearForm() {
+  if (!confirm('入力フォームをすべてクリアしますか？')) return;
+  ['c_name','c_age','c_gender','c_edu','c_wantJob','c_skills','c_strength','c_motivation','c_memo']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('careerBlocks').innerHTML = '';
+  careerCount = 0;
+  addCareerBlock();
+  document.getElementById('outputBox').innerHTML = '<span class="placeholder">ここに職務経歴書プレビューが表示されます</span>';
+  rawOutput = '';
+}
+</script>
+</body>
+</html>

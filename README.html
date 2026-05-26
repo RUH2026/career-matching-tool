@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>使い方ガイド｜人材紹介エージェント補助アプリ</title>
+<style>
+  body {
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px;
+    color: #1f2937;
+    line-height: 1.7;
+    background: #f4f6f8;
+  }
+  h1 { color: #1e3a5f; border-bottom: 3px solid #1e3a5f; padding-bottom: 8px; }
+  h2 { color: #1e3a5f; border-left: 4px solid #1e3a5f; padding-left: 10px; margin-top: 32px; }
+  h3 { color: #2c4a72; margin-top: 24px; }
+  .card {
+    background: #fff;
+    border: 1px solid #e1e5eb;
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .nav {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .nav a {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 10px 18px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .nav a:hover { background: #2c4a72; }
+  code {
+    background: #f4f6f8;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    color: #b91c1c;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-size: 12px;
+  }
+  .step {
+    background: #e8f0fa;
+    border-left: 4px solid #1e3a5f;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .warn {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: left; font-size: 13px; }
+  th { background: #1e3a5f; color: #fff; }
+  tr:nth-child(even) { background: #fafbfc; }
+</style>
+</head>
+<body>
+
+<h1>📘 人材紹介エージェント補助アプリ｜使い方ガイド</h1>
+
+<div class="nav">
+  <a href="phase1_pre_interview.html">▶ フェーズ1アプリを開く</a>
+  <a href="phase2_resume_generator.html">▶ フェーズ2アプリを開く</a>
+</div>
+
+<div class="card">
+  <h2>📦 アプリ構成</h2>
+  <table>
+    <tr><th>アプリ</th><th>用途</th><th>主な入力</th><th>主な出力</th></tr>
+    <tr>
+      <td><strong>フェーズ1</strong><br>初回面談前支援</td>
+      <td>面談前準備</td>
+      <td>求職者基礎情報＋求人マスタ(Google Sheets)</td>
+      <td>① 求人マッチング2〜3件<br>② ヒアリング項目5〜7<br>③ キャリア方向性2〜3</td>
+    </tr>
+    <tr>
+      <td><strong>フェーズ2</strong><br>職務経歴書生成</td>
+      <td>面談後の書類作成</td>
+      <td>面談ヒアリングメモ・職歴詳細</td>
+      <td>職務経歴書（職務要約／経歴／スキル／自己PR）</td>
+    </tr>
+  </table>
+</div>
+
+<h2>🚀 すぐ使うには（最短セットアップ）</h2>
+
+<div class="card">
+  <h3>パターンA：プロンプトコピー方式（追加設定ゼロ・すぐ使える）</h3>
+  <div class="step"><strong>Step 1.</strong> 「▶ フェーズ1アプリを開く」または「▶ フェーズ2アプリを開く」をクリック</div>
+  <div class="step"><strong>Step 2.</strong> 求職者情報を入力</div>
+  <div class="step"><strong>Step 3.</strong> 「▶ 3出力を生成」または「▶ 職務経歴書を生成」ボタンをクリック</div>
+  <div class="step"><strong>Step 4.</strong> 表示されたプロンプトを「📋 プロンプトをコピー」</div>
+  <div class="step"><strong>Step 5.</strong> Claude.ai または ChatGPT に貼り付けて実行→結果をエージェント業務に活用</div>
+  <p><small>※APIキー不要・追加コスト不要。月数十件程度ならこの方式で十分です。</small></p>
+</div>
+
+<div class="card">
+  <h3>パターンB：Anthropic API連携方式（ワンクリック自動生成）</h3>
+  <div class="step"><strong>Step 1.</strong> <a href="https://console.anthropic.com/" target="_blank">Anthropic Console</a> でアカウント作成→APIキー取得</div>
+  <div class="step"><strong>Step 2.</strong> アプリ右上「⚙ 設定」を開く</div>
+  <div class="step"><strong>Step 3.</strong> 「Anthropic API キー」欄に <code>sk-ant-...</code> を貼り付け→「設定を保存」</div>
+  <div class="step"><strong>Step 4.</strong> 以降は「▶ 生成」ボタン1クリックで自動実行されます</div>
+  <div class="warn">⚠ APIキーはブラウザのlocalStorageに保存されます。共有PCでは使用しないでください。</div>
+</div>
+
+<h2>📊 Google Sheets求人マスタ連携（フェーズ1のみ）</h2>
+
+<div class="card">
+  <h3>1. スプレッドシートを準備</h3>
+  <p>Googleドライブで求人マスタのスプレッドシートを作成。1行目は必ずヘッダー行にしてください。<br>
+  以下のような列構成を推奨：</p>
+  <table>
+    <tr><th>求人名</th><th>会社名</th><th>業界</th><th>勤務地</th><th>年収</th><th>仕事内容</th><th>応募要件</th><th>歓迎条件</th><th>備考</th></tr>
+    <tr><td>営業マネージャー</td><td>株式会社○○</td><td>IT/SaaS</td><td>東京</td><td>700-900万</td><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+  </table>
+  <p><small>※列名はアプリ側で「求人名・会社名・勤務地・年収」等を自動検出します。日本語のままでOKです。</small></p>
+</div>
+
+<div class="card">
+  <h3>2. スプレッドシートを「リンクを知っている全員」で公開</h3>
+  <div class="step"><strong>Step 1.</strong> 右上の「共有」ボタンをクリック</div>
+  <div class="step"><strong>Step 2.</strong> 「一般的なアクセス」を「リンクを知っている全員」「閲覧者」に変更</div>
+  <div class="warn">⚠ APIキー方式では公開設定が必要です。機密求人を含む場合はサービスアカウント認証を要検討。</div>
+</div>
+
+<div class="card">
+  <h3>3. Google Sheets APIキーを取得</h3>
+  <div class="step"><strong>Step 1.</strong> <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a> にアクセス</div>
+  <div class="step"><strong>Step 2.</strong> プロジェクトを作成（既存プロジェクトでも可）</div>
+  <div class="step"><strong>Step 3.</strong> 「APIとサービス」→「ライブラリ」で <strong>Google Sheets API</strong> を検索→「有効にする」</div>
+  <div class="step"><strong>Step 4.</strong> 「APIとサービス」→「認証情報」→「認証情報を作成」→「APIキー」</div>
+  <div class="step"><strong>Step 5.</strong> 生成された <code>AIzaSy...</code> をコピー</div>
+  <div class="step"><strong>Step 6.</strong> （推奨）「APIキーを制限」→「HTTPリファラ」「Sheets API」のみ許可、で漏洩リスク低減</div>
+</div>
+
+<div class="card">
+  <h3>4. スプレッドシートIDを取得</h3>
+  <p>スプレッドシートURLの例：<br>
+  <code>https://docs.google.com/spreadsheets/d/<strong>1AbCdEfGhIjKlMnOpQrStUvWxYz</strong>/edit#gid=0</code></p>
+  <p>太字部分がスプレッドシートIDです。これをアプリの「Google Sheets スプレッドシートID」欄に入力。</p>
+</div>
+
+<div class="card">
+  <h3>5. アプリで読み込み</h3>
+  <div class="step"><strong>Step 1.</strong> フェーズ1アプリの「⚙ 設定」を開く</div>
+  <div class="step"><strong>Step 2.</strong> スプレッドシートID／APIキー／シート範囲（例: <code>求人一覧!A1:Z1000</code>）を入力</div>
+  <div class="step"><strong>Step 3.</strong> 「設定を保存」→「求人リスト読み込み」</div>
+  <div class="step"><strong>Step 4.</strong> 求人一覧から特定求人を選択（クリックで複数選択可）。何も選ばなければ上位50件が自動でAIに渡されます。</div>
+</div>
+
+<h2>💡 業務フロー</h2>
+
+<div class="card">
+  <h3>新規求職者を担当することになったら（面談前）</h3>
+  <ol>
+    <li><strong>フェーズ1アプリ</strong>を開く</li>
+    <li>求職者の応募書類・登録情報をもとに、求職者情報フォームを入力</li>
+    <li>「▶ 3出力を生成」</li>
+    <li>① マッチング求人2〜3件を確認→面談時に提示する候補が決まる</li>
+    <li>② ヒアリング項目を確認→面談台本ができる</li>
+    <li>③ キャリア方向性を確認→面談中の提案ネタができる</li>
+    <li>「💾 テキスト保存」で資料化して面談に持ち込み</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>面談が終わったら（書類作成）</h3>
+  <ol>
+    <li><strong>フェーズ2アプリ</strong>を開く</li>
+    <li>面談ヒアリングメモを職歴ブロックに転記（複数会社は「＋ 職歴を追加」で増やす）</li>
+    <li>不明・確認が必要な箇所は空欄でOK（AIが「※業界一般の記載例【要確認】」で補完）</li>
+    <li>「▶ 職務経歴書を生成」</li>
+    <li>プレビューで【要確認】箇所をチェック→求職者に補足確認</li>
+    <li>「💾 .doc保存」でWord互換ファイルとしてダウンロード→そのままお客様提出可</li>
+  </ol>
+</div>
+
+<h2>🔒 セキュリティ・データ取り扱い</h2>
+
+<div class="card">
+  <ul>
+    <li>すべてのデータはご利用のブラウザ内のみで完結します（サーバーに送信されません）</li>
+    <li>APIキーはブラウザのlocalStorageに保存されます。共有PCではご利用にならないでください</li>
+    <li>求職者・求人情報は「▶ 生成」実行時のみAnthropic／OpenAIに送信されます</li>
+    <li>個人情報保護のため、フェーズ2アプリではデフォルトで氏名・会社名を●●●●にマスクします</li>
+  </ul>
+</div>
+
+<h2>❓ よくある質問</h2>
+
+<div class="card">
+  <h3>Q. APIキーがなくても使えますか？</h3>
+  <p>はい、使えます。「▶ 生成」ボタンを押すと、APIキーが未設定の場合はプロンプトモーダルが開きます。コピーしてClaude.aiやChatGPTに貼り付けてご利用ください。</p>
+
+  <h3>Q. 求人スプレッドシートの列名は何にすればよいですか？</h3>
+  <p>列名は自由です。アプリは「求人名」「会社名」「勤務地」「年収」などの列名を自動認識しますが、それ以外の列名でも全データがAIに渡されるので問題なくマッチング可能です。</p>
+
+  <h3>Q. 出力されたWord文書はそのまま提出できますか？</h3>
+  <p>必ず【要確認】フラグの箇所を確認してから提出してください。AIによる補完は実在の事実ではありません。</p>
+
+  <h3>Q. 求人マスタが100件を超える場合は？</h3>
+  <p>アプリは表示を100件・AI送信を最大50件に絞っています。事前にスプレッドシート側で求職者の希望エリア・業界等で絞り込んでおくか、リストから特定求人をクリック選択してください。</p>
+
+  <h3>Q. 設定はどこに保存されますか？</h3>
+  <p>ブラウザのlocalStorageに保存されます。別ブラウザ・別PCに移行する場合は再入力が必要です。</p>
+</div>
+
+<div class="card" style="background:#1e3a5f; color:#fff;">
+  <h2 style="color:#fff; border:none; padding:0;">🎯 さあ、はじめましょう</h2>
+  <div class="nav" style="margin-top:10px;">
+    <a href="phase1_pre_interview.html" style="background:#fff; color:#1e3a5f;">▶ フェーズ1アプリを開く</a>
+    <a href="phase2_resume_generator.html" style="background:#fff; color:#1e3a5f;">▶ フェーズ2アプリを開く</a>
+  </div>
+</div>
+
+</body>
+</html>
